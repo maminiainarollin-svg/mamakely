@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MamaKely — Santé Maternité & Enfant</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rose: #E8706A;
+    --rose-light: #F5B8B5;
+    --rose-pale: #FDF0EF;
+    --green: #4A8C6F;
+    --green-light: #A8D4BC;
+    --green-pale: #EEF7F3;
+    --cream: #FBF7F2;
+    --dark: #2D2420;
+    --muted: #8C7B76;
+    --white: #FFFFFF;
+    --shadow: 0 4px 24px rgba(45,36,32,0.10);
+    --shadow-sm: 0 2px 8px rgba(45,36,32,0.07);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'DM Sans', sans-serif; background:var(--cream); color:var(--dark); min-height:100vh; }
+
+  /* SPLASH */
+  #splash {
+    position:fixed; inset:0; background:var(--rose); z-index:999;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    animation: splashOut 0.5s ease 2s forwards;
+  }
+  @keyframes splashOut { to { opacity:0; pointer-events:none; } }
+  .splash-logo { font-family:'Playfair Display', serif; font-size:48px; color:#fff; letter-spacing:-1px; }
+  .splash-tagline { color:rgba(255,255,255,0.8); font-size:14px; margin-top:8px; font-weight:300; }
+  .splash-dot { width:8px; height:8px; background:rgba(255,255,255,0.5); border-radius:50%; margin:32px auto 0; animation: pulse 1s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{opacity:.4} 50%{opacity:1} }
+
+  /* SCREENS */
+  .screen { display:none; flex-direction:column; min-height:100vh; animation: fadeIn 0.35s ease; }
+  .screen.active { display:flex; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+  /* HEADER */
+  .header {
+    padding:16px 20px; display:flex; align-items:center; justify-content:space-between;
+    background:var(--white); border-bottom:1px solid rgba(45,36,32,0.06);
+    position:sticky; top:0; z-index:10;
+  }
+  .header-logo { font-family:'Playfair Display', serif; font-size:22px; color:var(--rose); }
+  .header-back { width:36px; height:36px; border-radius:50%; background:var(--rose-pale); border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:18px; }
+  .header-actions { display:flex; gap:8px; align-items:center; }
+  .notif-btn { width:36px; height:36px; border-radius:50%; background:var(--rose-pale); border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:16px; position:relative; }
+  .notif-badge { position:absolute; top:4px; right:4px; width:8px; height:8px; background:var(--rose); border-radius:50%; border:2px solid #fff; }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position:fixed; bottom:0; left:0; right:0; background:var(--white);
+    border-top:1px solid rgba(45,36,32,0.06); display:flex; padding:8px 0 16px;
+    z-index:10; box-shadow:0 -4px 16px rgba(45,36,32,0.06);
+  }
+  .nav-item { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; cursor:pointer; padding:4px; border:none; background:none; }
+  .nav-icon { font-size:22px; }
+  .nav-label { font-size:10px; color:var(--muted); font-weight:500; }
+  .nav-item.active .nav-label { color:var(--rose); }
+  .nav-item.active .nav-icon { filter: none; }
+  .nav-dot { width:4px; height:4px; background:var(--rose); border-radius:50%; margin-top:2px; }
+
+  /* SCROLL CONTENT */
+  .scroll-content { flex:1; overflow-y:auto; padding-bottom:80px; }
+
+  /* ===== SCREEN 1: ONBOARDING ===== */
+  #onboarding { background:linear-gradient(160deg, #FDF0EF 0%, #EEF7F3 100%); justify-content:center; align-items:center; padding:32px 24px; }
+  .onb-logo { font-family:'Playfair Display', serif; font-size:42px; color:var(--rose); text-align:center; margin-bottom:8px; }
+  .onb-tagline { color:var(--muted); font-size:14px; text-align:center; margin-bottom:40px; font-weight:300; line-height:1.6; }
+  .onb-card { background:var(--white); border-radius:24px; padding:28px 24px; box-shadow:var(--shadow); width:100%; max-width:360px; }
+  .onb-card h2 { font-family:'Playfair Display', serif; font-size:22px; margin-bottom:6px; }
+  .onb-card p { color:var(--muted); font-size:13px; margin-bottom:24px; line-height:1.6; }
+  .onb-options { display:flex; flex-direction:column; gap:12px; }
+  .onb-option { display:flex; align-items:center; gap:14px; padding:14px 16px; border-radius:14px; border:1.5px solid rgba(45,36,32,0.10); cursor:pointer; transition:all 0.2s; background:var(--white); }
+  .onb-option:hover { border-color:var(--rose-light); background:var(--rose-pale); }
+  .onb-option.selected { border-color:var(--rose); background:var(--rose-pale); }
+  .onb-opt-icon { width:44px; height:44px; border-radius:12px; background:var(--rose-pale); display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0; }
+  .onb-opt-text h4 { font-size:14px; font-weight:500; }
+  .onb-opt-text p { font-size:12px; color:var(--muted); margin:0; }
+  .btn-primary { width:100%; padding:16px; background:var(--rose); color:white; border:none; border-radius:14px; font-size:15px; font-weight:500; cursor:pointer; margin-top:20px; transition:transform 0.15s, background 0.15s; font-family:'DM Sans', sans-serif; }
+  .btn-primary:hover { background:#D45E58; transform:translateY(-1px); }
+  .btn-secondary { background:transparent; color:var(--rose); border:1.5px solid var(--rose-light); }
+  .btn-secondary:hover { background:var(--rose-pale); }
+  .lang-row { display:flex; gap:8px; margin-bottom:20px; }
+  .lang-btn { flex:1; padding:8px; border-radius:10px; border:1.5px solid rgba(45,36,32,0.10); background:var(--white); cursor:pointer; font-size:12px; font-weight:500; transition:all 0.2s; font-family:'DM Sans', sans-serif; }
+  .lang-btn.active { border-color:var(--rose); background:var(--rose-pale); color:var(--rose); }
+
+  /* ===== SCREEN 2: HOME ===== */
+  .home-hero {
+    background:linear-gradient(135deg, var(--rose) 0%, #C85550 100%);
+    padding:28px 20px 48px; color:white; position:relative; overflow:hidden;
+  }
+  .home-hero::after { content:''; position:absolute; bottom:-30px; left:0; right:0; height:60px; background:var(--cream); border-radius:50% 50% 0 0 / 30px 30px 0 0; }
+  .hero-greeting { font-size:13px; opacity:0.85; font-weight:300; }
+  .hero-name { font-family:'Playfair Display', serif; font-size:28px; margin:4px 0 16px; }
+  .hero-week-card { background:rgba(255,255,255,0.18); backdrop-filter:blur(8px); border-radius:16px; padding:16px; border:1px solid rgba(255,255,255,0.25); }
+  .hero-week-label { font-size:11px; opacity:0.8; text-transform:uppercase; letter-spacing:0.5px; }
+  .hero-week-num { font-family:'Playfair Display', serif; font-size:36px; line-height:1; }
+  .hero-week-text { font-size:12px; opacity:0.85; margin-top:4px; }
+
+  .home-section { padding:20px 20px 0; }
+  .section-title { font-family:'Playfair Display', serif; font-size:18px; margin-bottom:14px; }
+  .section-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+  .see-all { font-size:12px; color:var(--rose); cursor:pointer; font-weight:500; }
+
+  /* Rappels */
+  .reminders { display:flex; flex-direction:column; gap:10px; }
+  .reminder-card { display:flex; align-items:center; gap:12px; padding:14px 16px; background:var(--white); border-radius:14px; box-shadow:var(--shadow-sm); border-left:3px solid var(--rose); cursor:pointer; transition:transform 0.15s; }
+  .reminder-card:hover { transform:translateX(3px); }
+  .reminder-card.done { border-left-color:var(--green); opacity:0.7; }
+  .reminder-icon { font-size:22px; }
+  .reminder-text h4 { font-size:13px; font-weight:500; }
+  .reminder-text p { font-size:11px; color:var(--muted); }
+  .reminder-check { margin-left:auto; width:24px; height:24px; border-radius:50%; border:1.5px solid var(--rose-light); display:flex; align-items:center; justify-content:center; font-size:12px; cursor:pointer; flex-shrink:0; }
+  .reminder-check.done { background:var(--green); border-color:var(--green); color:white; }
+
+  /* Conseils du jour */
+  .tip-scroll { display:flex; gap:12px; overflow-x:auto; padding-bottom:8px; scrollbar-width:none; }
+  .tip-scroll::-webkit-scrollbar { display:none; }
+  .tip-card { min-width:200px; background:var(--white); border-radius:16px; padding:16px; box-shadow:var(--shadow-sm); cursor:pointer; flex-shrink:0; transition:transform 0.2s; }
+  .tip-card:hover { transform:translateY(-3px); }
+  .tip-card-icon { font-size:28px; margin-bottom:10px; }
+  .tip-card h4 { font-size:13px; font-weight:500; margin-bottom:4px; }
+  .tip-card p { font-size:11px; color:var(--muted); line-height:1.5; }
+  .tip-card.green { background:var(--green-pale); }
+  .tip-card.rose { background:var(--rose-pale); }
+
+  /* Bébé progress */
+  .baby-progress { background:var(--white); border-radius:16px; padding:16px; box-shadow:var(--shadow-sm); }
+  .progress-bar-wrap { height:8px; background:var(--rose-pale); border-radius:4px; margin:12px 0 8px; overflow:hidden; }
+  .progress-bar { height:100%; background:linear-gradient(90deg, var(--rose-light), var(--rose)); border-radius:4px; transition:width 1s ease; }
+  .progress-labels { display:flex; justify-content:space-between; font-size:11px; color:var(--muted); }
+  .baby-stats { display:flex; gap:10px; margin-top:14px; }
+  .baby-stat { flex:1; background:var(--rose-pale); border-radius:10px; padding:10px; text-align:center; }
+  .baby-stat-val { font-family:'Playfair Display', serif; font-size:18px; color:var(--rose); }
+  .baby-stat-lbl { font-size:10px; color:var(--muted); margin-top:2px; }
+
+  /* ===== SCREEN 3: CARNET ===== */
+  .carnet-tabs { display:flex; gap:0; padding:16px 20px 0; background:var(--white); }
+  .tab { flex:1; padding:10px; text-align:center; font-size:13px; font-weight:500; border:none; background:none; cursor:pointer; border-bottom:2px solid transparent; color:var(--muted); font-family:'DM Sans', sans-serif; }
+  .tab.active { color:var(--rose); border-bottom-color:var(--rose); }
+  .vaccin-list { display:flex; flex-direction:column; gap:10px; padding:20px; }
+  .vaccin-card { background:var(--white); border-radius:14px; padding:14px 16px; box-shadow:var(--shadow-sm); display:flex; align-items:center; gap:12px; }
+  .vaccin-dot { width:12px; height:12px; border-radius:50%; flex-shrink:0; }
+  .vaccin-dot.done { background:var(--green); }
+  .vaccin-dot.pending { background:var(--rose); }
+  .vaccin-dot.future { background:var(--rose-light); }
+  .vaccin-info { flex:1; }
+  .vaccin-info h4 { font-size:13px; font-weight:500; }
+  .vaccin-info p { font-size:11px; color:var(--muted); }
+  .vaccin-badge { font-size:10px; padding:4px 8px; border-radius:20px; font-weight:500; }
+  .vaccin-badge.done { background:var(--green-pale); color:var(--green); }
+  .vaccin-badge.pending { background:var(--rose-pale); color:var(--rose); }
+  .vaccin-badge.future { background:rgba(45,36,32,0.06); color:var(--muted); }
+
+  /* Mesures enfant */
+  .mesures-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:20px; }
+  .mesure-card { background:var(--white); border-radius:14px; padding:16px; box-shadow:var(--shadow-sm); text-align:center; }
+  .mesure-val { font-family:'Playfair Display', serif; font-size:28px; color:var(--rose); }
+  .mesure-unit { font-size:12px; color:var(--muted); }
+  .mesure-lbl { font-size:12px; font-weight:500; margin-bottom:4px; }
+  .mesure-date { font-size:10px; color:var(--muted); margin-top:4px; }
+  .add-mesure-btn { margin:0 20px; padding:14px; background:var(--rose-pale); border:1.5px dashed var(--rose-light); border-radius:14px; text-align:center; cursor:pointer; color:var(--rose); font-size:13px; font-weight:500; }
+
+  /* ===== SCREEN 4: CONSEILS ===== */
+  .conseils-search { margin:16px 20px; background:var(--white); border-radius:12px; padding:12px 16px; display:flex; align-items:center; gap:10px; box-shadow:var(--shadow-sm); }
+  .conseils-search input { flex:1; border:none; outline:none; font-size:14px; font-family:'DM Sans', sans-serif; background:transparent; }
+  .conseils-search span { font-size:18px; }
+  .conseils-cats { display:flex; gap:8px; padding:0 20px 16px; overflow-x:auto; scrollbar-width:none; }
+  .conseils-cats::-webkit-scrollbar { display:none; }
+  .cat-chip { padding:8px 16px; border-radius:20px; font-size:12px; font-weight:500; cursor:pointer; white-space:nowrap; border:none; font-family:'DM Sans', sans-serif; background:var(--white); color:var(--muted); box-shadow:var(--shadow-sm); transition:all 0.2s; }
+  .cat-chip.active { background:var(--rose); color:white; }
+  .conseils-list { display:flex; flex-direction:column; gap:12px; padding:0 20px; }
+  .conseil-card { background:var(--white); border-radius:16px; overflow:hidden; box-shadow:var(--shadow-sm); cursor:pointer; transition:transform 0.2s; }
+  .conseil-card:hover { transform:translateY(-2px); }
+  .conseil-img { height:80px; display:flex; align-items:center; justify-content:center; font-size:48px; }
+  .conseil-img.nutrition { background:linear-gradient(135deg, #EEF7F3, #A8D4BC); }
+  .conseil-img.sante { background:linear-gradient(135deg, #FDF0EF, #F5B8B5); }
+  .conseil-img.bebe { background:linear-gradient(135deg, #FBF7F2, #E8C99A); }
+  .conseil-body { padding:14px 16px; }
+  .conseil-cat { font-size:10px; text-transform:uppercase; letter-spacing:0.5px; color:var(--rose); font-weight:600; margin-bottom:4px; }
+  .conseil-body h4 { font-size:14px; font-weight:500; margin-bottom:4px; }
+  .conseil-body p { font-size:12px; color:var(--muted); line-height:1.5; }
+
+  /* ===== SCREEN 5: COMMUNAUTÉ ===== */
+  .posts { display:flex; flex-direction:column; gap:12px; padding:16px 20px; }
+  .post-card { background:var(--white); border-radius:16px; padding:16px; box-shadow:var(--shadow-sm); }
+  .post-header { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+  .avatar { width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+  .avatar.rose { background:var(--rose-pale); }
+  .avatar.green { background:var(--green-pale); }
+  .avatar.amber { background:#FEF3E2; }
+  .post-meta h4 { font-size:13px; font-weight:500; }
+  .post-meta p { font-size:11px; color:var(--muted); }
+  .post-content { font-size:13px; line-height:1.6; color:var(--dark); }
+  .post-tag { display:inline-block; margin-top:8px; font-size:11px; padding:3px 10px; border-radius:20px; background:var(--rose-pale); color:var(--rose); font-weight:500; }
+  .post-actions { display:flex; gap:16px; margin-top:12px; padding-top:12px; border-top:1px solid rgba(45,36,32,0.06); }
+  .post-action { display:flex; align-items:center; gap:5px; font-size:12px; color:var(--muted); cursor:pointer; border:none; background:none; font-family:'DM Sans', sans-serif; transition:color 0.2s; }
+  .post-action:hover { color:var(--rose); }
+  .compose-btn { position:fixed; bottom:90px; right:20px; width:52px; height:52px; background:var(--rose); border-radius:50%; border:none; font-size:24px; color:white; cursor:pointer; box-shadow:0 4px 16px rgba(232,112,106,0.4); display:flex; align-items:center; justify-content:center; transition:transform 0.2s; }
+  .compose-btn:hover { transform:scale(1.1); }
+
+  /* ===== SCREEN 6: PROFIL ===== */
+  .profil-hero { background:linear-gradient(135deg, var(--rose) 0%, #C85550 100%); padding:32px 20px 24px; text-align:center; color:white; }
+  .profil-avatar { width:72px; height:72px; border-radius:50%; background:rgba(255,255,255,0.25); display:flex; align-items:center; justify-content:center; font-size:36px; margin:0 auto 12px; border:3px solid rgba(255,255,255,0.4); }
+  .profil-name { font-family:'Playfair Display', serif; font-size:24px; }
+  .profil-sub { font-size:13px; opacity:0.85; margin-top:4px; }
+  .profil-badge { display:inline-flex; align-items:center; gap:6px; background:rgba(255,255,255,0.2); border-radius:20px; padding:5px 12px; font-size:12px; margin-top:10px; }
+  .profil-sections { padding:20px; display:flex; flex-direction:column; gap:10px; }
+  .profil-section { background:var(--white); border-radius:14px; overflow:hidden; box-shadow:var(--shadow-sm); }
+  .profil-item { display:flex; align-items:center; gap:12px; padding:14px 16px; cursor:pointer; border-bottom:1px solid rgba(45,36,32,0.05); transition:background 0.15s; }
+  .profil-item:last-child { border-bottom:none; }
+  .profil-item:hover { background:var(--rose-pale); }
+  .profil-item-icon { width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0; }
+  .profil-item-icon.rose { background:var(--rose-pale); }
+  .profil-item-icon.green { background:var(--green-pale); }
+  .profil-item-text h4 { font-size:13px; font-weight:500; }
+  .profil-item-text p { font-size:11px; color:var(--muted); }
+  .profil-arrow { margin-left:auto; color:var(--muted); font-size:16px; }
+  .plan-card { background:linear-gradient(135deg, var(--rose), #C85550); border-radius:14px; padding:16px; color:white; margin:0 20px; }
+  .plan-card h3 { font-family:'Playfair Display', serif; font-size:18px; margin-bottom:4px; }
+  .plan-card p { font-size:12px; opacity:0.85; margin-bottom:12px; }
+  .plan-card button { background:white; color:var(--rose); border:none; border-radius:10px; padding:10px 20px; font-size:13px; font-weight:600; cursor:pointer; font-family:'DM Sans', sans-serif; }
+
+  /* Détail conseil */
+  #detail { background:var(--cream); }
+  .detail-hero { padding:24px 20px 20px; }
+  .detail-cat { font-size:11px; text-transform:uppercase; letter-spacing:0.5px; color:var(--rose); font-weight:600; margin-bottom:6px; }
+  .detail-title { font-family:'Playfair Display', serif; font-size:24px; line-height:1.3; margin-bottom:12px; }
+  .detail-img { font-size:80px; text-align:center; padding:20px; background:var(--green-pale); border-radius:16px; margin-bottom:20px; }
+  .detail-body { font-size:14px; line-height:1.8; color:var(--dark); }
+  .detail-body p { margin-bottom:12px; }
+  .detail-tip { background:var(--rose-pale); border-left:3px solid var(--rose); border-radius:0 12px 12px 0; padding:12px 16px; margin:16px 0; font-size:13px; color:var(--rose); line-height:1.6; }
+
+  /* Petites animations */
+  .pulse-ring { animation: ring 2s ease-in-out infinite; }
+  @keyframes ring { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-logo">MamaKely</div>
+  <div class="splash-tagline">Santé Maternité & Enfant · Madagascar</div>
+  <div class="splash-dot"></div>
+</div>
+
+<!-- ===== ONBOARDING ===== -->
+<div class="screen active" id="onboarding">
+  <div class="onb-logo">MamaKely 🌸</div>
+  <div class="onb-tagline">Votre compagnon santé<br>de la grossesse aux 5 ans de bébé</div>
+  <div class="onb-card">
+    <div class="lang-row">
+      <button class="lang-btn active" onclick="setLang('fr')">🇫🇷 Français</button>
+      <button class="lang-btn" onclick="setLang('mg')">🇲🇬 Malagasy</button>
+    </div>
+    <h2>Bienvenue !</h2>
+    <p>Vous êtes ...</p>
+    <div class="onb-options">
+      <div class="onb-option selected" onclick="selectOpt(this)">
+        <div class="onb-opt-icon">🤰</div>
+        <div class="onb-opt-text"><h4>Enceinte</h4><p>Suivi grossesse semaine par semaine</p></div>
+      </div>
+      <div class="onb-option" onclick="selectOpt(this)">
+        <div class="onb-opt-icon">👶</div>
+        <div class="onb-opt-text"><h4>Jeune maman</h4><p>Suivi bébé de 0 à 5 ans</p></div>
+      </div>
+      <div class="onb-option" onclick="selectOpt(this)">
+        <div class="onb-opt-icon">👨‍👩‍👧</div>
+        <div class="onb-opt-text"><h4>Parent / Famille</h4><p>Accompagnement familial</p></div>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="showScreen('home')">Commencer →</button>
+  </div>
+</div>
+
+<!-- ===== HOME ===== -->
+<div class="screen" id="home">
+  <div class="scroll-content">
+    <div class="home-hero">
+      <div class="hero-greeting">Bonjour 👋</div>
+      <div class="hero-name">Votre tableau de bord</div>
+      <div class="hero-week-card pulse-ring">
+        <div class="hero-week-label">Semaine de grossesse</div>
+        <div style="display:flex;align-items:baseline;gap:8px">
+          <div class="hero-week-num">28</div>
+          <div style="font-size:13px;opacity:0.8">/ 40 semaines</div>
+        </div>
+        <div class="hero-week-text">🍋 Bébé est grand comme une aubergine !</div>
+      </div>
+    </div>
+
+    <!-- Rappels -->
+    <div class="home-section">
+      <div class="section-header">
+        <div class="section-title">Rappels du jour</div>
+      </div>
+      <div class="reminders">
+        <div class="reminder-card" onclick="toggleDone(this)">
+          <div class="reminder-icon">💊</div>
+          <div class="reminder-text">
+            <h4>Acide folique — 400mg</h4>
+            <p>Chaque matin au petit-déjeuner</p>
+          </div>
+          <div class="reminder-check" onclick="event.stopPropagation();toggleCheck(this)">✓</div>
+        </div>
+        <div class="reminder-card" onclick="showScreen('conseils')">
+          <div class="reminder-icon">🏥</div>
+          <div class="reminder-text">
+            <h4>Consultation prénatale</h4>
+            <p>Demain à 9h00 — CSB Analakely</p>
+          </div>
+          <div class="reminder-check">→</div>
+        </div>
+        <div class="reminder-card">
+          <div class="reminder-icon">🥛</div>
+          <div class="reminder-text">
+            <h4>Boire 2L d'eau</h4>
+            <p>Hydratation importante au 3ème trimestre</p>
+          </div>
+          <div class="reminder-check" onclick="toggleCheck(this)">✓</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Croissance bébé -->
+    <div class="home-section" style="margin-top:24px">
+      <div class="section-title">Croissance de bébé</div>
+      <div class="baby-progress">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-size:12px;color:var(--muted)">Progression grossesse</div>
+            <div style="font-family:'Playfair Display',serif;font-size:20px;color:var(--rose)">70%</div>
+          </div>
+          <div style="font-size:48px">🍋</div>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar" style="width:70%"></div>
+        </div>
+        <div class="progress-labels"><span>Semaine 1</span><span>Semaine 40</span></div>
+        <div class="baby-stats">
+          <div class="baby-stat"><div class="baby-stat-val">~1kg</div><div class="baby-stat-lbl">Poids estimé</div></div>
+          <div class="baby-stat"><div class="baby-stat-val">~37cm</div><div class="baby-stat-lbl">Taille estimée</div></div>
+          <div class="baby-stat"><div class="baby-stat-val">12</div><div class="baby-stat-lbl">Semaines restantes</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Conseils du jour -->
+    <div class="home-section" style="margin-top:24px">
+      <div class="section-header">
+        <div class="section-title">Conseils du jour</div>
+        <div class="see-all" onclick="showScreen('conseils')">Tout voir</div>
+      </div>
+      <div class="tip-scroll">
+        <div class="tip-card rose" onclick="showDetail()">
+          <div class="tip-card-icon">🥑</div>
+          <h4>Nutrition locale</h4>
+          <p>Les meilleurs aliments pour le 3ème trimestre</p>
+        </div>
+        <div class="tip-card green" onclick="showScreen('conseils')">
+          <div class="tip-card-icon">🧘‍♀️</div>
+          <h4>Exercices doux</h4>
+          <p>5 mouvements sûrs pendant la grossesse</p>
+        </div>
+        <div class="tip-card" onclick="showScreen('conseils')">
+          <div class="tip-card-icon">😴</div>
+          <h4>Sommeil</h4>
+          <p>Comment bien dormir au 3ème trimestre</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- CSB proche -->
+    <div class="home-section" style="margin-top:24px; margin-bottom:24px">
+      <div class="section-title">CSB & Hôpitaux proches</div>
+      <div style="background:var(--white);border-radius:16px;padding:16px;box-shadow:var(--shadow-sm)">
+        <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(45,36,32,0.06)">
+          <div style="font-size:24px">🏥</div>
+          <div style="flex:1">
+            <div style="font-size:13px;font-weight:500">CSB II Analakely</div>
+            <div style="font-size:11px;color:var(--muted)">0.8 km · Lun–Sam 7h–17h</div>
+          </div>
+          <div style="font-size:12px;color:var(--green);font-weight:500">Ouvert</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;padding:10px 0">
+          <div style="font-size:24px">🏨</div>
+          <div style="flex:1">
+            <div style="font-size:13px;font-weight:500">CHUA Joseph Ravoahangy</div>
+            <div style="font-size:11px;color:var(--muted)">2.1 km · 24h/24</div>
+          </div>
+          <div style="font-size:12px;color:var(--green);font-weight:500">Ouvert</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="bottom-nav">
+    <button class="nav-item active" onclick="showScreen('home')"><span class="nav-icon">🏠</span><span class="nav-label">Accueil</span><div class="nav-dot"></div></button>
+    <button class="nav-item" onclick="showScreen('carnet')"><span class="nav-icon">📋</span><span class="nav-label">Carnet</span></button>
+    <button class="nav-item" onclick="showScreen('conseils')"><span class="nav-icon">💡</span><span class="nav-label">Conseils</span></button>
+    <button class="nav-item" onclick="showScreen('communaute')"><span class="nav-icon">👩‍👩‍👧</span><span class="nav-label">Communauté</span></button>
+    <button class="nav-item" onclick="showScreen('profil')"><span class="nav-icon">👤</span><span class="nav-label">Profil</span></button>
+  </div>
+</div>
+
+<!-- ===== CARNET ===== -->
+<div class="screen" id="carnet">
+  <div class="header">
+    <div class="header-logo">Carnet de santé</div>
+    <div class="header-actions"><button class="notif-btn">➕</button></div>
+  </div>
+  <div class="carnet-tabs">
+    <button class="tab active" onclick="switchTab(this,'tab-vaccins')">Vaccins</button>
+    <button class="tab" onclick="switchTab(this,'tab-mesures')">Mesures</button>
+    <button class="tab" onclick="switchTab(this,'tab-rdv')">Rendez-vous</button>
+  </div>
+  <div class="scroll-content">
+    <div id="tab-vaccins">
+      <div class="vaccin-list">
+        <div class="vaccin-card">
+          <div class="vaccin-dot done"></div>
+          <div class="vaccin-info"><h4>BCG (Tuberculose)</h4><p>Administré le 15 jan. 2024</p></div>
+          <div class="vaccin-badge done">✓ Fait</div>
+        </div>
+        <div class="vaccin-card">
+          <div class="vaccin-dot done"></div>
+          <div class="vaccin-info"><h4>Hépatite B — Dose 1</h4><p>Administré le 15 jan. 2024</p></div>
+          <div class="vaccin-badge done">✓ Fait</div>
+        </div>
+        <div class="vaccin-card">
+          <div class="vaccin-dot pending"></div>
+          <div class="vaccin-info"><h4>DTC-HepB-Hib — Dose 2</h4><p>Prévu le 12 avr. 2024</p></div>
+          <div class="vaccin-badge pending">! Bientôt</div>
+        </div>
+        <div class="vaccin-card">
+          <div class="vaccin-dot future"></div>
+          <div class="vaccin-info"><h4>Pneumocoque — Dose 2</h4><p>Prévu le 12 avr. 2024</p></div>
+          <div class="vaccin-badge future">À venir</div>
+        </div>
+        <div class="vaccin-card">
+          <div class="vaccin-dot future"></div>
+          <div class="vaccin-info"><h4>Rougeole (RR)</h4><p>Prévu à 9 mois</p></div>
+          <div class="vaccin-badge future">À venir</div>
+        </div>
+      </div>
+    </div>
+    <div id="tab-mesures" style="display:none">
+      <div class="mesures-grid">
+        <div class="mesure-card">
+          <div class="mesure-lbl">Poids</div>
+          <div class="mesure-val">5.8<span class="mesure-unit">kg</span></div>
+          <div class="mesure-date">Dernière mesure</div>
+        </div>
+        <div class="mesure-card">
+          <div class="mesure-lbl">Taille</div>
+          <div class="mesure-val">62<span class="mesure-unit">cm</span></div>
+          <div class="mesure-date">Dernière mesure</div>
+        </div>
+        <div class="mesure-card">
+          <div class="mesure-lbl">Périmètre crânien</div>
+          <div class="mesure-val">40<span class="mesure-unit">cm</span></div>
+          <div class="mesure-date">Dernière mesure</div>
+        </div>
+        <div class="mesure-card">
+          <div class="mesure-lbl">Température</div>
+          <div class="mesure-val">36.8<span class="mesure-unit">°C</span></div>
+          <div class="mesure-date">Aujourd'hui</div>
+        </div>
+      </div>
+      <div class="add-mesure-btn" onclick="alert('Fonctionnalité : ajouter une nouvelle mesure')">➕ Ajouter une mesure</div>
+    </div>
+    <div id="tab-rdv" style="display:none; padding:20px">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="background:var(--white);border-radius:14px;padding:16px;box-shadow:var(--shadow-sm)">
+          <div style="font-size:11px;color:var(--rose);font-weight:600;text-transform:uppercase;letter-spacing:0.5px">Demain</div>
+          <div style="font-size:15px;font-weight:500;margin:4px 0">Consultation prénatale</div>
+          <div style="font-size:12px;color:var(--muted)">🏥 CSB Analakely · 9h00</div>
+        </div>
+        <div style="background:var(--white);border-radius:14px;padding:16px;box-shadow:var(--shadow-sm)">
+          <div style="font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.5px">12 Avril</div>
+          <div style="font-size:15px;font-weight:500;margin:4px 0">Vaccination DTC-HepB</div>
+          <div style="font-size:12px;color:var(--muted)">🏥 CSB II Analakely · 8h30</div>
+        </div>
+        <div class="add-mesure-btn" onclick="alert('Fonctionnalité : ajouter un rendez-vous')">➕ Ajouter un rendez-vous</div>
+      </div>
+    </div>
+  </div>
+  <div class="bottom-nav">
+    <button class="nav-item" onclick="showScreen('home')"><span class="nav-icon">🏠</span><span class="nav-label">Accueil</span></button>
+    <button class="nav-item active" onclick="showScreen('carnet')"><span class="nav-icon">📋</span><span class="nav-label">Carnet</span><div class="nav-dot"></div></button>
+    <button class="nav-item" onclick="showScreen('conseils')"><span class="nav-icon">💡</span><span class="nav-label">Conseils</span></button>
+    <button class="nav-item" onclick="showScreen('communaute')"><span class="nav-icon">👩‍👩‍👧</span><span class="nav-label">Communauté</span></button>
+    <button class="nav-item" onclick="showScreen('profil')"><span class="nav-icon">👤</span><span class="nav-label">Profil</span></button>
+  </div>
+</div>
+
+<!-- ===== CONSEILS ===== -->
+<div class="screen" id="conseils">
+  <div class="header">
+    <div class="header-logo">Conseils santé</div>
+  </div>
+  <div class="scroll-content">
+    <div class="conseils-search">
+      <span>🔍</span>
+      <input type="text" placeholder="Rechercher un conseil...">
+    </div>
+    <div class="conseils-cats">
+      <button class="cat-chip active">Tout</button>
+      <button class="cat-chip" onclick="setActiveCat(this)">Nutrition</button>
+      <button class="cat-chip" onclick="setActiveCat(this)">Grossesse</button>
+      <button class="cat-chip" onclick="setActiveCat(this)">Bébé</button>
+      <button class="cat-chip" onclick="setActiveCat(this)">Santé mentale</button>
+    </div>
+    <div class="conseils-list">
+      <div class="conseil-card" onclick="showDetail()">
+        <div class="conseil-img nutrition">🥑</div>
+        <div class="conseil-body">
+          <div class="conseil-cat">Nutrition · 3ème trimestre</div>
+          <h4>Meilleurs aliments locaux pour la grossesse</h4>
+          <p>Vary, légumes verts, haricots... ce que vous trouvez au marché qui fait du bien à bébé.</p>
+        </div>
+      </div>
+      <div class="conseil-card" onclick="showScreen('conseils')">
+        <div class="conseil-img sante">💊</div>
+        <div class="conseil-body">
+          <div class="conseil-cat">Santé · Suppléments</div>
+          <h4>Acide folique : pourquoi c'est vital</h4>
+          <p>Explication simple sur l'importance de la supplémentation pendant la grossesse.</p>
+        </div>
+      </div>
+      <div class="conseil-card" onclick="showScreen('conseils')">
+        <div class="conseil-img bebe">👶</div>
+        <div class="conseil-body">
+          <div class="conseil-cat">Bébé · Développement</div>
+          <h4>Stimuler bébé à la maison</h4>
+          <p>Activités simples et gratuites pour stimuler le développement de 0 à 6 mois.</p>
+        </div>
+      </div>
+      <div class="conseil-card" onclick="showScreen('conseils')">
+        <div class="conseil-img nutrition">🤱</div>
+        <div class="conseil-body">
+          <div class="conseil-cat">Allaitement</div>
+          <h4>Allaitement réussi : les premières semaines</h4>
+          <p>Conseils pratiques pour bien démarrer et surmonter les difficultés courantes.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="bottom-nav">
+    <button class="nav-item" onclick="showScreen('home')"><span class="nav-icon">🏠</span><span class="nav-label">Accueil</span></button>
+    <button class="nav-item" onclick="showScreen('carnet')"><span class="nav-icon">📋</span><span class="nav-label">Carnet</span></button>
+    <button class="nav-item active" onclick="showScreen('conseils')"><span class="nav-icon">💡</span><span class="nav-label">Conseils</span><div class="nav-dot"></div></button>
+    <button class="nav-item" onclick="showScreen('communaute')"><span class="nav-icon">👩‍👩‍👧</span><span class="nav-label">Communauté</span></button>
+    <button class="nav-item" onclick="showScreen('profil')"><span class="nav-icon">👤</span><span class="nav-label">Profil</span></button>
+  </div>
+</div>
+
+<!-- ===== DÉTAIL CONSEIL ===== -->
+<div class="screen" id="detail">
+  <div class="header">
+    <button class="header-back" onclick="showScreen('conseils')">←</button>
+    <div style="font-size:14px;font-weight:500">Nutrition</div>
+    <div style="width:36px"></div>
+  </div>
+  <div class="scroll-content" style="padding:20px">
+    <div class="detail-cat">Nutrition · 3ème trimestre</div>
+    <div class="detail-title">Meilleurs aliments locaux pour votre grossesse</div>
+    <div class="detail-img">🥑🥬🫘</div>
+    <div class="detail-body">
+      <p>Pendant le 3ème trimestre, votre bébé grandit vite et votre corps a besoin de nutriments essentiels. Voici ce que vous pouvez trouver facilement à Madagascar :</p>
+      <div class="detail-tip">
+        💡 <strong>Le saviez-vous ?</strong> Les feuilles de brèdes (morelle, manioc) sont riches en fer et en acide folique — excellentes pour la grossesse !
+      </div>
+      <p><strong>🥬 Légumes verts</strong> — Les brèdes, les haricots verts et les épinards locaux sont riches en fer, calcium et vitamines. Cuisinez-les légèrement pour préserver les nutriments.</p>
+      <p><strong>🫘 Légumineuses</strong> — Ny antsy, voanjobory (pistaches de terre), lentilles... Très riches en protéines végétales et en fer. Idéaux si la viande est difficile à trouver.</p>
+      <p><strong>🥭 Fruits de saison</strong> — Les mangues, papayes et bananes locales apportent des vitamines C et B6 importantes pour le développement du cerveau de bébé.</p>
+      <p><strong>🐟 Poisson frais</strong> — Si vous habitez près des côtes, le poisson frais est une excellente source de protéines et d'oméga-3 pour le cerveau de bébé.</p>
+    </div>
+  </div>
+  <div style="padding:0 20px 100px">
+    <button class="btn-primary" onclick="showScreen('conseils')">← Retour aux conseils</button>
+  </div>
+  <div class="bottom-nav">
+    <button class="nav-item" onclick="showScreen('home')"><span class="nav-icon">🏠</span><span class="nav-label">Accueil</span></button>
+    <button class="nav-item" onclick="showScreen('carnet')"><span class="nav-icon">📋</span><span class="nav-label">Carnet</span></button>
+    <button class="nav-item active" onclick="showScreen('conseils')"><span class="nav-icon">💡</span><span class="nav-label">Conseils</span><div class="nav-dot"></div></button>
+    <button class="nav-item" onclick="showScreen('communaute')"><span class="nav-icon">👩‍👩‍👧</span><span class="nav-label">Communauté</span></button>
+    <button class="nav-item" onclick="showScreen('profil')"><span class="nav-icon">👤</span><span class="nav-label">Profil</span></button>
+  </div>
+</div>
+
+<!-- ===== COMMUNAUTÉ ===== -->
+<div class="screen" id="communaute">
+  <div class="header">
+    <div class="header-logo">Communauté</div>
+    <div class="header-actions">
+      <button class="notif-btn"><div class="notif-badge"></div>🔔</button>
+    </div>
+  </div>
+  <div class="scroll-content">
+    <div class="posts">
+      <div class="post-card">
+        <div class="post-header">
+          <div class="avatar rose">🌸</div>
+          <div class="post-meta"><h4>Voahangy R.</h4><p>Semaine 32 · Antananarivo</p></div>
+        </div>
+        <div class="post-content">Iza amin'ny renareny no niahy "heartburn" mafy toy izany ? Ny soda bicarbonate ve mahasoa ? 😅</div>
+        <span class="post-tag"># Grossesse</span>
+        <div class="post-actions">
+          <button class="post-action" onclick="like(this)">❤️ 12 j'aime</button>
+          <button class="post-action">💬 8 réponses</button>
+          <button class="post-action">↗️ Partager</button>
+        </div>
+      </div>
+      <div class="post-card">
+        <div class="post-header">
+          <div class="avatar green">🌿</div>
+          <div class="post-meta"><h4>Noro M.</h4><p>Maman de 4 mois · Fianarantsoa</p></div>
+        </div>
+        <div class="post-content">Mon bébé a fait ses premiers sourires hier ! 🥺 C'est à partir de quand les vôtres ont commencé à sourire ? Le pédiatre dit que c'est normal à 6 semaines mais lui a commencé à 8 semaines.</div>
+        <span class="post-tag"># Développement bébé</span>
+        <div class="post-actions">
+          <button class="post-action" onclick="like(this)">❤️ 34 j'aime</button>
+          <button class="post-action">💬 21 réponses</button>
+          <button class="post-action">↗️ Partager</button>
+        </div>
+      </div>
+      <div class="post-card">
+        <div class="post-header">
+          <div class="avatar amber">🌻</div>
+          <div class="post-meta"><h4>Lalaina A.</h4><p>Semaine 20 · Toamasina</p></div>
+        </div>
+        <div class="post-content">Conseil du jour : le gingembre frais dans l'eau chaude fait vraiment des miracles pour les nausées matinales ! J'ai essayé beaucoup de remèdes et c'est le seul qui marche pour moi 🫚</div>
+        <span class="post-tag"># Astuce naturelle</span>
+        <div class="post-actions">
+          <button class="post-action" onclick="like(this)">❤️ 56 j'aime</button>
+          <button class="post-action">💬 14 réponses</button>
+          <button class="post-action">↗️ Partager</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <button class="compose-btn" onclick="alert('Fonctionnalité : créer une nouvelle publication')">✏️</button>
+  <div class="bottom-nav">
+    <button class="nav-item" onclick="showScreen('home')"><span class="nav-icon">🏠</span><span class="nav-label">Accueil</span></button>
+    <button class="nav-item" onclick="showScreen('carnet')"><span class="nav-icon">📋</span><span class="nav-label">Carnet</span></button>
+    <button class="nav-item" onclick="showScreen('conseils')"><span class="nav-icon">💡</span><span class="nav-label">Conseils</span></button>
+    <button class="nav-item active" onclick="showScreen('communaute')"><span class="nav-icon">👩‍👩‍👧</span><span class="nav-label">Communauté</span><div class="nav-dot"></div></button>
+    <button class="nav-item" onclick="showScreen('profil')"><span class="nav-icon">👤</span><span class="nav-label">Profil</span></button>
+  </div>
+</div>
+
+<!-- ===== PROFIL ===== -->
+<div class="screen" id="profil">
+  <div class="scroll-content">
+    <div class="profil-hero">
+      <div class="profil-avatar">🤰</div>
+      <div class="profil-name">Mon profil</div>
+      <div class="profil-sub">Semaine 28 · Antananarivo</div>
+      <div class="profil-badge">⭐ Abonnement Gratuit</div>
+    </div>
+
+    <div style="height:20px"></div>
+
+    <!-- Carte premium -->
+    <div class="plan-card">
+      <h3>Passez à Premium 🌸</h3>
+      <p>Conseils personnalisés, accès médecin en ligne, suivi illimité</p>
+      <button onclick="alert('Abonnement : 5 000 Ar/mois ou 40 000 Ar/an')">Voir les offres →</button>
+    </div>
+
+    <div style="height:16px"></div>
+
+    <div class="profil-sections">
+      <div class="profil-section">
+        <div class="profil-item" onclick="alert('Modifier mes informations')">
+          <div class="profil-item-icon rose">👤</div>
+          <div class="profil-item-text"><h4>Mes informations</h4><p>Nom, date de naissance, localisation</p></div>
+          <div class="profil-arrow">›</div>
+        </div>
+        <div class="profil-item" onclick="alert('Informations grossesse / enfant')">
+          <div class="profil-item-icon rose">🤰</div>
+          <div class="profil-item-text"><h4>Ma grossesse / Mon bébé</h4><p>Date d'accouchement prévue, sexe</p></div>
+          <div class="profil-arrow">›</div>
+        </div>
+      </div>
+      <div class="profil-section">
+        <div class="profil-item" onclick="alert('Paramètres des notifications')">
+          <div class="profil-item-icon green">🔔</div>
+          <div class="profil-item-text"><h4>Notifications</h4><p>Rappels vaccins, médicaments, RDV</p></div>
+          <div class="profil-arrow">›</div>
+        </div>
+        <div class="profil-item" onclick="alert('Changer la langue : Français / Malagasy')">
+          <div class="profil-item-icon green">🌍</div>
+          <div class="profil-item-text"><h4>Langue</h4><p>Français / Malagasy</p></div>
+          <div class="profil-arrow">›</div>
+        </div>
+        <div class="profil-item" onclick="alert('Partager l\'app MamaKely')">
+          <div class="profil-item-icon green">↗️</div>
+          <div class="profil-item-text"><h4>Partager MamaKely</h4><p>Recommander à une amie</p></div>
+          <div class="profil-arrow">›</div>
+        </div>
+      </div>
+      <div class="profil-section">
+        <div class="profil-item" onclick="alert('Aide et support')">
+          <div class="profil-item-icon rose">❓</div>
+          <div class="profil-item-text"><h4>Aide & Support</h4><p>Questions fréquentes, contact</p></div>
+          <div class="profil-arrow">›</div>
+        </div>
+      </div>
+    </div>
+    <div style="height:80px"></div>
+  </div>
+  <div class="bottom-nav">
+    <button class="nav-item" onclick="showScreen('home')"><span class="nav-icon">🏠</span><span class="nav-label">Accueil</span></button>
+    <button class="nav-item" onclick="showScreen('carnet')"><span class="nav-icon">📋</span><span class="nav-label">Carnet</span></button>
+    <button class="nav-item" onclick="showScreen('conseils')"><span class="nav-icon">💡</span><span class="nav-label">Conseils</span></button>
+    <button class="nav-item" onclick="showScreen('communaute')"><span class="nav-icon">👩‍👩‍👧</span><span class="nav-label">Communauté</span></button>
+    <button class="nav-item active" onclick="showScreen('profil')"><span class="nav-icon">👤</span><span class="nav-label">Profil</span><div class="nav-dot"></div></button>
+  </div>
+</div>
+
+<script>
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.getElementById(id).scrollTop = 0;
+}
+function showDetail() { showScreen('detail'); }
+function selectOpt(el) {
+  document.querySelectorAll('.onb-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function setLang(l) {
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+}
+function toggleCheck(el) {
+  el.classList.toggle('done');
+  if (el.classList.contains('done')) { el.style.background='var(--green)'; el.style.borderColor='var(--green)'; el.style.color='white'; }
+  else { el.style.background=''; el.style.borderColor=''; el.style.color=''; }
+}
+function toggleDone(card) { card.classList.toggle('done'); }
+function switchTab(tab, targetId) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  tab.classList.add('active');
+  document.querySelectorAll('#carnet [id^="tab-"]').forEach(d => d.style.display='none');
+  document.getElementById(targetId).style.display='block';
+}
+function setActiveCat(el) {
+  document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+}
+function like(btn) {
+  const current = parseInt(btn.textContent.match(/\d+/)[0]);
+  btn.textContent = '❤️ ' + (current + 1) + ' j\'aime';
+  btn.style.color = 'var(--rose)';
+}
+// Masquer splash après animation
+setTimeout(() => { document.getElementById('splash').style.display = 'none'; }, 2600);
+</script>
+</body>
+</html>
